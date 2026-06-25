@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Admin — Participants{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-family:'Syne',sans-serif;font-weight:800;">
+            <i class="bi bi-people me-2 text-primary"></i>Gestion des participants
+        </h4>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4 fade-in">
+        <div class="card-body py-3">
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+                <span class="text-muted small fw-600">Filtrer par type :</span>
+                <a href="{{ url_for('admin.list_participants') }}"
+                   class="btn btn-sm {{ 'btn-primary' if not type_filter else 'btn-outline-secondary' }}">Tous</a>
+                <a href="{{ url_for('admin.list_participants', type='auteur') }}"
+                   class="btn btn-sm {{ 'btn-primary' if type_filter == 'auteur' else 'btn-outline-secondary' }}">Auteurs</a>
+                <a href="{{ url_for('admin.list_participants', type='workshop') }}"
+                   class="btn btn-sm {{ 'btn-primary' if type_filter == 'workshop' else 'btn-outline-secondary' }}">Workshop</a>
+                <a href="{{ url_for('admin.list_participants', type='simple') }}"
+                   class="btn btn-sm {{ 'btn-primary' if type_filter == 'simple' else 'btn-outline-secondary' }}">Simples</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card fade-in fade-in-1">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nom & Prénom</th>
+                            <th>Email</th>
+                            <th>Institution</th>
+                            <th>Pays</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                            <th>Détails</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if participants %}
+                        {% for p in participants %}
+                        <tr>
+                            <td class="text-muted">{{ loop.index }}</td>
+                            <td><strong>{{ p.nom }} {{ p.prenom }}</strong></td>
+                            <td>{{ p.user.email }}</td>
+                            <td>{{ p.institution or '—' }}</td>
+                            <td>{{ p.pays or '—' }}</td>
+                            <td>
+                                <span class="badge-type badge-{{ p.type_participation }}">
+                                    {{ p.type_participation | capitalize }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if p.user.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                {% elif p.user.status == 'accepted' %}
+                                    <span class="badge bg-success">Accepté</span>
+                                {% elif p.user.status == 'rejected' %}
+                                    <span class="badge bg-danger">Refusé</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Incomplet</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size:.82rem;">
+                                {% if p.type_participation == 'auteur' and p.auteur %}
+                                    <div>📄 {{ p.auteur.titre_article or '—' }}</div>
+                                    <span class="badge-type badge-{{ 'online' if p.auteur.mode_participation == 'en_ligne' else 'presentiel' }}" style="font-size:.72rem;">
+                                        {{ 'En ligne' if p.auteur.mode_participation == 'en_ligne' else 'Présentiel' }}
+                                    </span>
+                                {% elif p.type_participation == 'workshop' and p.workshop_participant %}
+                                    {% for ws in p.workshop_participant.workshops %}
+                                        <span class="badge-type badge-workshop" style="font-size:.72rem;">{{ ws.nom }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-info btn-sm text-white" data-bs-toggle="modal" data-bs-target="#detailsModal{{ p.id }}" title="Voir les détails">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                {% if p.type_participation == 'auteur' and p.user.status == 'pending' %}
+                                    <form method="POST" action="{{ url_for('admin.approve_author', user_id=p.user.id) }}">
+                                        <button type="submit" class="btn btn-success btn-sm" title="Approuver">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal{{ p.user.id }}" title="Refuser">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('admin.delete_participant', pid=p.id) }}"
+                                      onsubmit="return confirm('Supprimer ce participant ?')">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">Aucun participant trouvé.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if participants %}
+        <div class="card-footer text-muted small">
+            {{ participants | length }} participant(s) affiché(s)
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Modals (Outside the table to fix Bootstrap backdrop issues) -->
+    {% if participants %}
+    {% for p in participants %}
+        {% if p.type_participation == 'auteur' and p.user.status == 'pending' %}
+        <!-- Modal Refus -->
+        <div class="modal fade" id="rejectModal{{ p.user.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <form method="POST" action="{{ url_for('admin.reject_author', user_id=p.user.id) }}">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Refuser l'auteur</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-start">
+                            <div class="mb-3">
+                                <label class="form-label" style="font-size:.9rem;">Raison du refus :</label>
+                                <textarea name="reason" class="form-control" rows="3" required placeholder="Ex: La photo de profil n'est pas claire..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger">Refuser & Envoyer</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Modal Détails -->
+        <div class="modal fade" id="detailsModal{{ p.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Détails du participant</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-start">
+                        <p><strong>Nom complet:</strong> {{ p.nom }} {{ p.prenom }}</p>
+                        <p><strong>Email:</strong> {{ p.user.email }}</p>
+                        <p><strong>Institution:</strong> {{ p.institution or 'Non spécifié' }}</p>
+                        <p><strong>Pays:</strong> {{ p.pays or 'Non spécifié' }}</p>
+                        <p><strong>WhatsApp:</strong> {{ p.whatsapp or 'Non spécifié' }}</p>
+                        
+                        {% if p.type_participation == 'auteur' and p.auteur %}
+                            <hr>
+                            <h6 class="fw-bold">Informations Auteur</h6>
+                            <p><strong>ID de l'article:</strong> {{ p.auteur.article_id or '—' }}</p>
+                            <p><strong>Titre de l'article:</strong> {{ p.auteur.titre_article or '—' }}</p>
+                            <p><strong>Topic:</strong> {{ p.auteur.topic or '—' }}</p>
+                            <p><strong>Mode:</strong> {{ 'En ligne' if p.auteur.mode_participation == 'en_ligne' else 'Présentiel' }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

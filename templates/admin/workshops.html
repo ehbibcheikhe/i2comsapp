@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Admin — Workshops{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width:900px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-family:'Syne',sans-serif;font-weight:800;">
+            <i class="bi bi-calendar-event me-2 text-primary"></i>Gestion des Workshops
+        </h4>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+    </div>
+
+    <!-- Add workshop form -->
+    <div class="card mb-4 fade-in">
+        <div class="card-header"><i class="bi bi-plus-circle me-2"></i>Ajouter un Workshop</div>
+        <div class="card-body p-4">
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Nom du Workshop *</label>
+                        <input type="text" name="nom" class="form-control" required placeholder="ex: IA & Traitement du Signal">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Date</label>
+                        <input type="text" name="date" class="form-control" placeholder="ex: 15 Nov 2024">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Max. places</label>
+                        <input type="number" name="max_participants" class="form-control" min="1" placeholder="illimité">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-lg me-1"></i>Ajouter
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Description courte..."></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- List of workshops -->
+    <div class="card fade-in fade-in-1">
+        <div class="card-header"><i class="bi bi-list-ul me-2"></i>Liste des Workshops ({{ workshops | length }})</div>
+        <div class="card-body p-0">
+            {% if workshops %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Places</th>
+                            <th>Inscrits</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ws in workshops %}
+                        <tr>
+                            <td><strong>{{ ws.nom }}</strong></td>
+                            <td>{{ ws.date or '—' }}</td>
+                            <td class="text-muted" style="font-size:.85rem;">{{ ws.description or '—' }}</td>
+                            <td>
+                                {% if ws.max_participants %}
+                                    {% set pct = (ws.current_registrations / ws.max_participants * 100)|int %}
+                                    {% set bar_width = pct if pct <= 100 else 100 %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="width:80px;">
+                                            <div class="progress" style="height:6px;">
+                                                <div class="progress-bar {% if pct >= 100 %}bg-danger{% elif pct >= 75 %}bg-warning{% else %}bg-success{% endif %}"
+                                                     style="width:{{ bar_width }}%"></div>
+                                            </div>
+                                        </div>
+                                        <small class="{% if ws.is_full %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                                            {{ ws.current_registrations }}/{{ ws.max_participants }}
+                                            {% if ws.is_full %}<span class="badge bg-danger ms-1">Complet</span>{% endif %}
+                                        </small>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Illimité</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-primary rounded-pill">{{ ws.auteurs | length }}</span> auteurs,
+                                <span class="badge bg-success rounded-pill">{{ ws.workshop_participants | length }}</span> WS
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.delete_workshop', wid=ws.id) }}"
+                                      onsubmit="return confirm('Supprimer ce workshop ?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-4 text-center text-muted">
+                <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
+                Aucun workshop créé pour l'instant.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

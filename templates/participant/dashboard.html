@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — i2comsapp{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    {% if not participant %}
+    <div class="alert alert-warning d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+        <div>
+            Votre profil est incomplet.
+            <a href="{{ url_for('participant.complete_profile') }}" class="fw-bold">Complétez votre inscription →</a>
+        </div>
+    </div>
+    {% else %}
+
+    <!-- Welcome Banner -->
+    <div class="card fade-in mb-4" style="background:linear-gradient(135deg,var(--primary),#2d3488);border:none;color:white;">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-1">Bonjour, {{ participant.prenom }} {{ participant.nom }} 👋</h4>
+                <p class="mb-0 opacity-75">Bienvenue sur votre espace i2comsapp</p>
+            </div>
+            <span class="badge-type badge-{{ participant.type_participation }}" style="font-size:1rem;padding:.5em 1.2em;">
+                {{ participant.type_participation | capitalize }}
+            </span>
+        </div>
+    </div>
+
+    {% if current_user.status == 'rejected' %}
+    <div class="alert alert-danger fade-in mb-4">
+        <h5 class="alert-heading"><i class="bi bi-x-circle-fill me-2"></i>Demande refusée</h5>
+        <p class="mb-0">Votre demande d'inscription a été refusée par un administrateur.</p>
+        <hr>
+        <p class="mb-0"><strong>Raison :</strong> {{ current_user.rejection_reason or 'Non spécifiée' }}</p>
+        <p class="mb-0 mt-2 small text-danger">Veuillez modifier votre profil ci-dessous. Dès que vous enregistrerez vos modifications, votre demande sera à nouveau soumise pour validation.</p>
+    </div>
+    {% elif current_user.status == 'pending' %}
+    <div class="alert alert-warning text-dark fade-in mb-4">
+        <h5 class="alert-heading"><i class="bi bi-hourglass-split me-2"></i>En attente de validation</h5>
+        <p class="mb-0">Votre compte est actuellement en cours d'examen par un administrateur. Vous n'avez pas encore accès à toutes les fonctionnalités.</p>
+    </div>
+    {% endif %}
+
+    <!-- Info Cards -->
+    <div class="row g-3 fade-in fade-in-1">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <div class="text-muted small mb-1"><i class="bi bi-person me-1"></i>Nom complet</div>
+                <div class="fw-600">{{ participant.prenom }} {{ participant.nom }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <div class="text-muted small mb-1"><i class="bi bi-building me-1"></i>Institution</div>
+                <div class="fw-600">{{ participant.institution or '—' }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <div class="text-muted small mb-1"><i class="bi bi-globe me-1"></i>Pays</div>
+                <div class="fw-600">{{ participant.pays or '—' }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-3">
+                <div class="text-muted small mb-1"><i class="bi bi-whatsapp me-1"></i>WhatsApp</div>
+                <div class="fw-600">{{ participant.whatsapp or '—' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participation Details -->
+    {% if participant.type_participation == 'auteur' and participant.auteur %}
+    <div class="card mt-4 fade-in fade-in-2">
+        <div class="card-header"><i class="bi bi-file-earmark-text me-2"></i>Détails de l'article</div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="text-muted small">ID Article</div>
+                    <div class="fw-bold">{{ participant.auteur.article_id or '—' }}</div>
+                </div>
+                <div class="col-md-8">
+                    <div class="text-muted small">Titre</div>
+                    <div class="fw-bold">{{ participant.auteur.titre_article or '—' }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Topic / Thématique</div>
+                    <div class="fw-bold">{{ participant.auteur.topic or '—' }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Mode de participation</div>
+                    <span class="badge-type badge-{{ 'online' if participant.auteur.mode_participation == 'en_ligne' else 'presentiel' }}">
+                        {{ 'En ligne' if participant.auteur.mode_participation == 'en_ligne' else 'Présentiel' }}
+                    </span>
+                </div>
+                {% if participant.auteur.workshops %}
+                <div class="col-12">
+                    <div class="text-muted small mb-1">Workshops sélectionnés</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for ws in participant.auteur.workshops %}
+                            <span class="badge-type badge-workshop">{{ ws.nom }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% elif participant.type_participation == 'workshop' and participant.workshop_participant %}
+    <div class="card mt-4 fade-in fade-in-2">
+        <div class="card-header"><i class="bi bi-people me-2"></i>Workshops inscrits</div>
+        <div class="card-body p-4">
+            {% if participant.workshop_participant.workshops %}
+            <div class="d-flex flex-wrap gap-2">
+                {% for ws in participant.workshop_participant.workshops %}
+                    <span class="badge-type badge-workshop fs-6">{{ ws.nom }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">Aucun workshop sélectionné.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% elif participant.type_participation == 'simple' %}
+    <div class="card mt-4 fade-in fade-in-2">
+        <div class="card-header"><i class="bi bi-ticket me-2"></i>Participation</div>
+        <div class="card-body p-4">
+            <p class="mb-0">Vous êtes inscrit(e) comme <strong>participant simple</strong> à la conférence i2comsapp.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="mt-4 d-flex gap-3 flex-wrap fade-in fade-in-3">
+        <a href="{{ url_for('participant.profile') }}" class="btn btn-primary">
+            <i class="bi bi-pencil-square me-1"></i>Modifier mon profil
+        </a>
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-primary">
+            <i class="bi bi-key me-1"></i>Changer le mot de passe
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

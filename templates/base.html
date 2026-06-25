@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}i2comsapp{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1f5e;
+            --accent: #e63946;
+            --accent2: #f4a261;
+            --light-bg: #f8f9ff;
+            --card-bg: #ffffff;
+            --text-muted-custom: #6b7280;
+            --border: #e5e7eb;
+            --success-color: #10b981;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--light-bg);
+            color: #1f2937;
+            min-height: 100vh;
+        }
+        h1,h2,h3,h4,h5,h6,
+        .navbar-brand, .display-fw {
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: var(--primary);
+            padding: 0.8rem 2rem;
+            box-shadow: 0 2px 20px rgba(8,15,31,.32);
+        }
+        .navbar-brand {
+            color: #fff !important;
+            font-weight: 800;
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
+        }
+        .navbar-brand span { color: var(--accent); }
+        .nav-link { color: rgba(255,255,255,.8) !important; font-weight: 500; transition: color .2s; }
+        .nav-link:hover, .nav-link.active { color: var(--accent2) !important; }
+        .navbar-toggler { border-color: rgba(255,255,255,.3); }
+
+        /* ── BADGES ── */
+        .badge-type {
+            padding: .35em .75em;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+        .badge-auteur { background: #dbeafe; color: #1d4ed8; }
+        .badge-workshop { background: #dcfce7; color: #166534; }
+        .badge-simple { background: #fef3c7; color: #92400e; }
+        .badge-online { background: #ede9fe; color: #6d28d9; }
+        .badge-presentiel { background: #fce7f3; color: #9d174d; }
+
+        /* ── CARDS ── */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 1px 8px rgba(0,0,0,.06);
+            transition: box-shadow .2s, transform .2s;
+        }
+        .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.1); transform: translateY(-2px); }
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), #2d3488);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+        }
+
+        /* ── STATS CARDS ── */
+        .stat-card {
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -20px; right: -20px;
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            opacity: .15;
+            background: currentColor;
+        }
+        .stat-card .stat-number { font-size: 2.5rem; font-weight: 800; font-family: 'Syne', sans-serif; }
+        .stat-card .stat-label { font-size: .85rem; opacity: .8; font-weight: 500; }
+        .stat-card .stat-icon { font-size: 2rem; opacity: .6; }
+        .stat-blue { background: linear-gradient(135deg, #1a1f5e, #2d3488); color: white; }
+        .stat-red { background: linear-gradient(135deg, #e63946, #c1121f); color: white; }
+        .stat-orange { background: linear-gradient(135deg, #f4a261, #e76f51); color: white; }
+        .stat-green { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+
+        /* ── BUTTONS ── */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        .btn-primary:hover { background: #2d3488; border-color: #2d3488; }
+        .btn-danger { border-radius: 10px; }
+        .btn-outline-primary { border-radius: 10px; color: var(--primary); border-color: var(--primary); }
+        .btn-outline-primary:hover { background: var(--primary); }
+
+        /* ── FORMS ── */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            padding: .6rem 1rem;
+            font-size: .95rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,31,94,.12);
+        }
+        .form-label { font-weight: 600; font-size: .9rem; color: #374151; }
+
+        /* ── TABLES ── */
+        .table { border-radius: 12px; overflow: hidden; }
+        .table thead th {
+            background: var(--primary);
+            color: white;
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            border: none;
+            font-size: .85rem;
+            letter-spacing: .03em;
+        }
+        .table tbody tr { transition: background .15s; }
+        .table tbody tr:hover { background: #f0f4ff; }
+        .table td, .table th { vertical-align: middle; }
+
+        /* ── ALERTS ── */
+        .alert { border-radius: 12px; border: none; font-weight: 500; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: var(--primary);
+            min-height: calc(100vh - 64px);
+            padding: 2rem 1rem;
+            width: 240px;
+            position: fixed;
+            top: 64px; left: 0;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.7) !important;
+            padding: .65rem 1.2rem;
+            border-radius: 10px;
+            margin-bottom: .3rem;
+            font-weight: 500;
+            transition: all .2s;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: rgba(255,255,255,.12);
+            color: white !important;
+        }
+        .sidebar .nav-link i { margin-right: .6rem; }
+        .main-content { margin-left: 240px; padding: 2rem; }
+
+        /* ── HERO (login/register pages) ── */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #111827 0%, #0f172a 50%, #020617 100%);
+        }
+        .auth-card {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 60px rgba(0,0,0,.25);
+        }
+        .auth-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            color: #111827;
+            margin-bottom: 0;
+        }
+        .auth-logo span { color: var(--accent2); }
+        .auth-wrapper a { color: var(--accent2); }
+        .auth-wrapper a:hover { color: #ea9a2d; }
+        .auth-wrapper .alert-success {
+            color: #92400e;
+            background-color: rgba(244,162,97,.14);
+            border-color: rgba(244,162,97,.28);
+        }
+        .auth-wrapper .bg-success {
+            background-color: rgba(244,162,97,.18) !important;
+            color: #92400e !important;
+        }
+        .auth-wrapper .border-success {
+            border-color: rgba(244,162,97,.28) !important;
+        }
+        .auth-wrapper .text-success { color: var(--accent2) !important; }
+        .auth-wrapper .btn-primary {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #020617;
+        }
+        .auth-wrapper .btn-primary:hover {
+            background: #e76f51;
+            border-color: #e76f51;
+        }
+        .auth-wrapper .btn-success {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #020617;
+        }
+        .auth-wrapper .btn-success:hover {
+            background: #e76f51;
+            border-color: #e76f51;
+        }
+
+        /* ── PROGRESS STEPS ── */
+        .step-indicator {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+        .step-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background .3s;
+        }
+        .step-dot.active { background: var(--primary); }
+        .step-dot.done { background: var(--success-color); }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-muted-custom);
+            font-size: .85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp .4s ease both; }
+        .fade-in-1 { animation-delay: .05s; }
+        .fade-in-2 { animation-delay: .10s; }
+        .fade-in-3 { animation-delay: .15s; }
+        .fade-in-4 { animation-delay: .20s; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% block body %}
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('participant.dashboard') }}">
+            i2coms<span>app</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('participant.dashboard') }}">
+                            <i class="bi bi-house-door"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('participant.profile') }}">
+                            <i class="bi bi-person-circle"></i> Profil
+                        </a>
+                    </li>
+                    {% if current_user.is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                            <i class="bi bi-shield-check"></i> Admin
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.logout') }}">
+                            <i class="bi bi-box-arrow-right"></i> Déconnexion
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">Connexion</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-sm" style="background:var(--accent);color:white;border-radius:8px;padding:.4rem 1rem;"
+                           href="{{ url_for('auth.register') }}">S'inscrire</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }} alert-dismissible fade show fade-in" role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+{% block content %}{% endblock %}
+
+<footer>
+    &copy; 2026 i2comsapp — Tous droits réservés
+</footer>
+
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

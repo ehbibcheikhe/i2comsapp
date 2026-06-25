@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width:700px;">
+
+{% if not participant %}
+<div class="alert alert-warning">
+    Profil incomplet. <a href="{{ url_for('participant.complete_profile') }}" class="fw-bold">Complétez votre inscription</a>
+</div>
+{% else %}
+<div class="card fade-in">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-circle me-2"></i>Mon Profil</span>
+        <span class="badge-type badge-{{ participant.type_participation }}">{{ participant.type_participation | capitalize }}</span>
+    </div>
+    <div class="card-body p-4">
+        <form method="POST">
+            <h6 class="text-uppercase text-muted mb-3" style="letter-spacing:.08em;font-size:.8rem;">Informations personnelles</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Nom *</label>
+                    <input type="text" name="nom" class="form-control" value="{{ participant.nom }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Prénom *</label>
+                    <input type="text" name="prenom" class="form-control" value="{{ participant.prenom }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">WhatsApp</label>
+                    <input type="text" name="whatsapp" class="form-control" value="{{ participant.whatsapp or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Institution</label>
+                    <input type="text" name="institution" class="form-control" value="{{ participant.institution or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Pays</label>
+                    <input type="text" name="pays" class="form-control" value="{{ participant.pays or '' }}">
+                </div>
+            </div>
+
+            {% if participant.type_participation == 'auteur' and participant.auteur %}
+            <h6 class="text-uppercase text-muted mb-3" style="letter-spacing:.08em;font-size:.8rem;">Article</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">ID Article</label>
+                    <input type="text" name="article_id" class="form-control" value="{{ participant.auteur.article_id or '' }}">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Titre</label>
+                    <input type="text" name="titre_article" class="form-control" value="{{ participant.auteur.titre_article or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Topic</label>
+                    <input type="text" name="topic" class="form-control" value="{{ participant.auteur.topic or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Mode de participation</label>
+                    <select name="mode_participation" class="form-select">
+                        <option value="en_ligne" {{ 'selected' if participant.auteur.mode_participation == 'en_ligne' }}>En ligne</option>
+                        <option value="presentiel" {{ 'selected' if participant.auteur.mode_participation == 'presentiel' }}>Présentiel</option>
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if participant.type_participation in ['auteur', 'workshop'] %}
+            <h6 class="text-uppercase text-muted mb-3" style="letter-spacing:.08em;font-size:.8rem;">Workshops</h6>
+            {% set selected_ids = [] %}
+            {% if participant.type_participation == 'auteur' and participant.auteur %}
+                {% set selected_ids = participant.auteur.workshops | map(attribute='id') | list %}
+            {% elif participant.type_participation == 'workshop' and participant.workshop_participant %}
+                {% set selected_ids = participant.workshop_participant.workshops | map(attribute='id') | list %}
+            {% endif %}
+            <div class="row g-2 mb-4">
+                {% for ws in workshops %}
+                <div class="col-md-6">
+                    <div class="form-check border rounded-3 p-3">
+                        <input class="form-check-input" type="checkbox" name="workshops" value="{{ ws.id }}"
+                               id="ws{{ ws.id }}" {{ 'checked' if ws.id in selected_ids }}>
+                        <label class="form-check-label" for="ws{{ ws.id }}">
+                            <strong>{{ ws.nom }}</strong>
+                            {% if ws.date %}<span class="text-muted small d-block">{{ ws.date }}</span>{% endif %}
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Enregistrer les modifications
+                </button>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-key me-1"></i>Changer le mot de passe
+                </a>
+                <a href="{{ url_for('participant.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Retour
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

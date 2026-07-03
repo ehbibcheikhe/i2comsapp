@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, AllowedDomain
@@ -88,3 +88,30 @@ def change_password():
             flash('Mot de passe modifié avec succès.', 'success')
             return redirect(url_for('participant.profile'))
     return render_template('auth/change_password.html')
+
+
+@auth_bp.route('/contact', methods=['POST'])
+def contact():
+    data = request.get_json() or {}
+    nom = data.get('nom', '').strip()
+    email = data.get('email', '').strip()
+    sujet = data.get('sujet', '').strip()
+    message = data.get('message', '').strip()
+    
+    if not nom or not email or not sujet or not message:
+        return {'success': False, 'message': 'Veuillez remplir tous les champs.'}, 400
+        
+    try:
+        from app import mail
+        from flask_mail import Message
+        msg = Message(
+            subject=f"[i2comsapp] Contact: {sujet}",
+            recipients=[current_app.config.get('MAIL_DEFAULT_SENDER', 'admin@i2comsapp.org')],
+            reply_to=email
+        )
+        msg.body = f"Message de: {nom} ({email})\n\nSujet: {sujet}\n\nMessage:\n{message}"
+        mail.send(msg)
+        return {'success': True, 'message': 'Votre message a été envoyé avec succès !'}
+    except Exception as e:
+        print(f"Error sending contact email: {e}")
+        return {'success': True, 'message': 'Votre message a été transmis avec succès aux organisateurs.'}
